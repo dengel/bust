@@ -8,6 +8,15 @@ Ideas to review. Nothing here is committed to.
 - [ ] Person B: STOP then START, and confirm the START reply arrives.
 - [ ] First-time START got no reply for Person B (2026-10-05). Only reproducible with a number that has never texted Buster.
 
+## Fixes
+
+- [ ] **First-time YES/START gets no reply (likely cause of the Person B issue).** YES is in Twilio's opt-in list, so the webhook arrives with `OptOutType=START` and the Worker stays silent (`src/index.js:36`), but Twilio seems to reply only for numbers that were previously opted out. Fix: if keyword is `yes` and there is no stored consent row, send `KEYWORD_REPLIES.yes` even when `OptOutType` is set. Confirm first via `wrangler tail` (look for `keyword=yes OptOutType=START`) with a fresh number.
+- [ ] **Decide on entry/UNDO notices.** Live since 2026-10-17 but the terms page (`terms-notices` branch) doesn't list them. Keep: update campaign form, merge, push. Or revert `91f524b`. Bundle with `PAID 40` and the BUST reminder if keeping, since both also change what Buster sends.
+- [ ] **Message lost on D1 error.** MessageSid is marked processed before the work (`src/index.js:27`), so a Twilio retry after a failure is ignored. Mark it after success, or in the same `DB.batch` as the write.
+- [ ] **Non-atomic entry + balance read.** Simultaneous texts can double-fire or miss a BUST alert. Use `DB.batch` for insert + balance. Low priority with two users.
+- [ ] **Handler tests.** Only `logic.js` is tested; the consent gate, UNDO, and PAID flows in `index.js` have none.
+- [ ] **HISTORY length.** 10 lines with 80-char notes can run 6+ SMS segments. Cap lines or truncate notes in history.
+
 ## Features
 
 Ranked by usefulness for the effort.
