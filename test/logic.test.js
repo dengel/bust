@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseMessage, money, describeBalance, isBust, twiml, bustMessage, historyReply, paidMessage, becameBust, loggedBy, undoneBy, consentKeyword, consentPrompt, DECLINED, KEYWORD_REPLIES } from "../src/logic.js";
+import { parseMessage, money, describeBalance, isBust, twiml, bustMessage, historyReply, paidMessage, becameBust, loggedBy, undoneBy, consentKeyword, consentPrompt, DECLINED, KEYWORD_REPLIES, AMBIGUOUS } from "../src/logic.js";
 import { computeSignature, isValidSignature } from "../src/twilio.js";
 
 const people = { a: { name: "Daniel", phone: "+15550000001" }, b: { name: "Sam", phone: "+15550000002" } };
@@ -10,6 +10,27 @@ test("parses amounts and notes", () => {
   assert.deepEqual(parseMessage("$42.5 dinner out"), { type: "entry", cents: 4250, note: "dinner out" });
   assert.deepEqual(parseMessage(" 12.34   gas  station "), { type: "entry", cents: 1234, note: "gas station" });
   assert.deepEqual(parseMessage(".99 gum"), { type: "entry", cents: 99, note: "gum" });
+});
+
+test("amount can come first or last", () => {
+  assert.deepEqual(parseMessage("coffee 10"), { type: "entry", cents: 1000, note: "coffee" });
+  assert.deepEqual(parseMessage("gas station $12.34"), { type: "entry", cents: 1234, note: "gas station" });
+  assert.deepEqual(parseMessage("10 coffee"), { type: "entry", cents: 1000, note: "coffee" });
+  assert.deepEqual(parseMessage("9 2 coffees"), { type: "entry", cents: 900, note: "2 coffees" });
+  assert.equal(parseMessage("dinner 40 thai").type, "usage");
+  assert.equal(parseMessage("coffee 10abc").type, "usage");
+});
+
+test("numbers at both ends are ambiguous", () => {
+  assert.equal(parseMessage("2 coffees 9").type, "ambiguous");
+  assert.equal(parseMessage("15 uber tip 3").type, "ambiguous");
+  assert.ok(AMBIGUOUS.length <= 160);
+});
+
+test("command words never become entries", () => {
+  for (const s of ["paid 40", "PAID $40", "undo 5", "bal 10", "40 paid"]) {
+    assert.equal(parseMessage(s).type, s === "40 paid" ? "entry" : "usage", s);
+  }
 });
 
 test("rejects bad amounts", () => {

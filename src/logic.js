@@ -1,6 +1,6 @@
 // Pure logic: parsing, money formatting, reply text. No I/O, so it is unit-tested directly.
 
-const AMOUNT_RE = /^\$?(\d{1,6}(?:\.\d{1,2})?|\.\d{1,2})(?=\s|$)\s*(.*)$/s;
+const AMOUNT_RE = /^\$?(\d{1,6}(?:\.\d{1,2})?|\.\d{1,2})$/;
 const NOTE_MAX = 80;
 
 // Avoid STOP/START/HELP/UNSUBSCRIBE etc.: carriers and Twilio intercept those.
@@ -11,6 +11,8 @@ const COMMANDS = {
   paid: "paid",
   commands: "usage", "?": "usage",
 };
+
+export const AMBIGUOUS = "Which number is the amount? Start with it and end with a word, e.g. \"9 2 coffees\".";
 
 export const USAGE = "Text an amount you paid, e.g. \"42.50 dinner\". Commands: BALANCE, UNDO, HISTORY, PAID.";
 
@@ -52,11 +54,16 @@ export function parseMessage(body) {
   const cmd = COMMANDS[text.toLowerCase()];
   if (cmd) return { type: cmd };
 
-  const m = text.match(AMOUNT_RE);
-  if (!m) return { type: "usage" };
-  const cents = toCents(m[1]);
+  // The amount is the first or last word ("10 coffee" or "coffee 10"); the rest is the note.
+  const words = text.split(/\s+/);
+  if (COMMANDS[words[0].toLowerCase()]) return { type: "usage" }; // "paid 40" is not a $40 expense.
+  const first = words[0].match(AMOUNT_RE);
+  const last = words.length > 1 && words.at(-1).match(AMOUNT_RE);
+  if (first && last) return { type: "ambiguous" };
+  if (!first && !last) return { type: "usage" };
+  const cents = toCents((first || last)[1]);
   if (cents <= 0) return { type: "usage" };
-  const note = m[2].replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
+  const note = (first ? words.slice(1) : words.slice(0, -1)).join(" ").slice(0, NOTE_MAX);
   return { type: "entry", cents, note };
 }
 

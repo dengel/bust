@@ -6,7 +6,7 @@ A shared SMS tally for two people. Text the number with what you paid, and the b
 
 | Text | Effect |
 |---|---|
-| `42.50 dinner` | Log $42.50 you paid, with an optional note |
+| `42.50 dinner` or `dinner 42.50` | Log $42.50 you paid, with an optional note. The amount goes first or last; a number at both ends is rejected as ambiguous |
 | `BALANCE` / `BAL` | Show who owes whom |
 | `UNDO` | Void your own most recent entry (since the last reset) |
 | `HISTORY` | Last 10 entries since the last reset |

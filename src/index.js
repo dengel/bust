@@ -1,6 +1,6 @@
 import {
   parseMessage, isBust, becameBust, logged, loggedBy, undoneBy, entryReply, bustMessage, stillBustSuffix, paidMessage,
-  undoReply, historyReply, describeBalance, twiml, USAGE, consentKeyword, consentPrompt, KEYWORD_REPLIES,
+  undoReply, historyReply, describeBalance, twiml, USAGE, AMBIGUOUS, consentKeyword, consentPrompt, KEYWORD_REPLIES,
 } from "./logic.js";
 import { isValidSignature, sendSms } from "./twilio.js";
 
@@ -100,6 +100,9 @@ export default {
         const balance = await getBalance(env.DB);
         return xml(describeBalance(balance, people) + (isBust(balance, threshold) ? stillBustSuffix() : ""));
       }
+
+      case "ambiguous":
+        return xml(AMBIGUOUS);
 
       default:
         return xml(USAGE);
