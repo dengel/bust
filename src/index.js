@@ -78,8 +78,8 @@ export default {
 
       case "paid": {
         const balance = await getBalance(env.DB);
-        // Reset only happens after a bust; a stray PAID can't wipe a running tally.
-        if (!isBust(balance, threshold)) return xml(`Not busted yet. ${describeBalance(balance, people)}`);
+        // PAID settles whatever the balance is, busted or not. Nothing to do when already even.
+        if (balance === 0) return xml("Already even. Nothing to settle.");
         await env.DB.prepare("INSERT INTO entries (sender, kind, amount_cents) VALUES (?, 'settle', ?)")
           .bind(sender.phone, -balance).run();
         const text = paidMessage(balance, people);

@@ -21,7 +21,7 @@ Ideas to review. Nothing here is committed to.
 
 Ranked by usefulness for the effort.
 
-1. [ ] **Partial payments: `PAID 40`.** Record a payment of any amount at any time and reduce the balance. Plain `PAID` stays as is (only when busted, clears the full balance). Notify the other person.
+1. [ ] **Partial payments: `PAID 40`.** Record a payment of any amount at any time and reduce the balance. Plain `PAID` stays as is (clears the full balance). Notify the other person.
 2. [ ] **Unpaid BUST reminder.** If no `PAID` within N days of a BUST, text both people once. Needs a Cloudflare cron trigger (free). First message Buster sends without anyone texting first: add it to the terms page and campaign.
 3. [ ] **Split entries: `SPLIT 84 dinner`.** Logs half the amount. Only worth it if you often pay for shared things.
 4. [ ] **`LIMIT 150`.** Change the BUST threshold by text. Today it's the `BUST_THRESHOLD_DOLLARS` var.

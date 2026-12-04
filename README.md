@@ -10,7 +10,7 @@ A shared SMS tally for two people. Text the number with what you paid, and the b
 | `BALANCE` / `BAL` | Show who owes whom |
 | `UNDO` | Void your own most recent entry (since the last reset) |
 | `HISTORY` | Last 10 entries since the last reset |
-| `PAID` | Only once busted: record that the balance was paid and reset to $0 |
+| `PAID` | Record that the balance was paid and reset to $0 (any time, busted or not) |
 | `START` / `YES` | Opt in. Until a person opts in, any other text gets a welcome prompt and nothing is logged for them or sent to them |
 | `NO` | Decline the welcome prompt |
 | `STOP` / `HELP` | Opt out / get help (answered by Twilio, see [Opt-out replies](#4-opt-out-replies-advanced-opt-out)) |
