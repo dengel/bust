@@ -1,6 +1,6 @@
 import {
   parseMessage, isBust, becameBust, logged, loggedBy, undoneBy, entryReply, bustMessage, stillBustSuffix, paidMessage,
-  undoReply, historyReply, describeBalance, twiml, USAGE, AMBIGUOUS, consentKeyword, consentPrompt, KEYWORD_REPLIES,
+  undoReply, historyReply, describeBalance, twiml, USAGE, AMBIGUOUS, consentKeyword, consentPrompt, keywordReply,
 } from "./logic.js";
 import { isValidSignature, sendSms } from "./twilio.js";
 
@@ -27,13 +27,16 @@ export default {
       .bind(params.MessageSid).run();
     if (fresh.meta.changes === 0) return xml(null); // Twilio redelivery.
 
-    // Consent gate. When Twilio handles a keyword (Advanced Opt-Out) it sets OptOutType and sends its own
-    // reply, so we stay silent; otherwise we send the registered reply ourselves.
+    // Consent gate. See keywordReply for when Twilio sends the reply and when the Worker does.
     const keyword = consentKeyword(params.Body, params.OptOutType);
     if (keyword) {
-      console.log(`keyword=${keyword} OptOutType=${params.OptOutType ?? "(none)"}`);
-      if (keyword !== "help") await setConsent(env.DB, sender.phone, keyword === "yes" ? "yes" : "no");
-      return xml(params.OptOutType ? null : KEYWORD_REPLIES[keyword]);
+      const prior = await getConsent(env.DB, sender.phone);
+      console.log(`keyword=${keyword} OptOutType=${params.OptOutType ?? "(none)"} prior=${prior ?? "(none)"}`);
+      if (keyword === "yes") await setConsent(env.DB, sender.phone, "yes");
+      if (keyword === "stop") await setConsent(env.DB, sender.phone, "no");
+      // NO clears the row instead of storing 'no', so 'no' always means Twilio has the number opted out.
+      if (keyword === "no") await env.DB.prepare("DELETE FROM consent WHERE phone = ?").bind(sender.phone).run();
+      return xml(keywordReply(keyword, params.OptOutType, prior));
     }
     if ((await getConsent(env.DB, sender.phone)) !== "yes") return xml(consentPrompt(other.name));
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseMessage, money, describeBalance, isBust, twiml, bustMessage, historyReply, paidMessage, becameBust, loggedBy, undoneBy, consentKeyword, consentPrompt, DECLINED, KEYWORD_REPLIES, AMBIGUOUS } from "../src/logic.js";
+import { parseMessage, money, describeBalance, isBust, twiml, bustMessage, historyReply, paidMessage, becameBust, loggedBy, undoneBy, consentKeyword, consentPrompt, DECLINED, KEYWORD_REPLIES, AMBIGUOUS, keywordReply } from "../src/logic.js";
 import { computeSignature, isValidSignature } from "../src/twilio.js";
 
 const people = { a: { name: "Daniel", phone: "+15550000001" }, b: { name: "Sam", phone: "+15550000002" } };
@@ -104,4 +104,17 @@ test("consent keywords", () => {
 
 test("consent texts fit one SMS segment", () => {
   for (const s of [consentPrompt("Christopher"), ...Object.values(KEYWORD_REPLIES)]) assert.ok(s.length <= 160 && /^[\x20-\x7e]*$/.test(s), s);
+});
+
+test("keyword replies: Worker covers what Twilio doesn't send", () => {
+  // No OptOutType: Twilio didn't handle it, so the Worker always replies.
+  for (const k of ["yes", "stop", "help", "no"]) assert.equal(keywordReply(k, undefined, null), KEYWORD_REPLIES[k]);
+  // First-time or repeat YES/START: Twilio sends nothing, so the Worker replies.
+  assert.equal(keywordReply("yes", "START", null), KEYWORD_REPLIES.yes);
+  assert.equal(keywordReply("yes", "START", "yes"), KEYWORD_REPLIES.yes);
+  // START after STOP: Twilio replies, Worker stays silent.
+  assert.equal(keywordReply("yes", "START", "no"), null);
+  // STOP and HELP are always answered by Twilio when it handled them.
+  assert.equal(keywordReply("stop", "STOP", "yes"), null);
+  assert.equal(keywordReply("help", "HELP", "yes"), null);
 });

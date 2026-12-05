@@ -84,7 +84,7 @@ In the Messaging Service, open the **Opt-out** tab (older console: Opt-out manag
 | Opt-in | START, YES, UNSTOP | `Buster: You're opted in. Text an amount you paid, e.g. 42.50 dinner. Msg freq varies. Msg&data rates may apply. Reply HELP for help, STOP to opt out.` |
 | Help | HELP, INFO | `Buster: Shared expense tally. Email multisite@gmail.com for help. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out.` |
 
-These are also `KEYWORD_REPLIES` in `src/logic.js`. When Twilio handles a keyword it adds `OptOutType` to the webhook and the Worker stays silent; if that field is missing, the Worker sends the same reply itself, so there's never a double reply. Change the wording in all four places at once: Twilio, `src/logic.js`, `docs/index.html`, and the campaign form.
+These are also `KEYWORD_REPLIES` in `src/logic.js`. When Twilio handles a keyword it adds `OptOutType` to the webhook and the Worker stays silent, with one exception: Twilio only sends its START reply to numbers that had opted out with STOP, so for a first-time YES/START the Worker sends the opted-in reply itself. If that field is missing, the Worker sends the reply itself. Change the wording in all four places at once: Twilio, `src/logic.js`, `docs/index.html`, and the campaign form.
 
 These auto-replies don't send until the campaign is approved: HELP got no outbound message at all before approval.
 

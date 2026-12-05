@@ -40,6 +40,16 @@ export function consentPrompt(otherName) {
 
 export const DECLINED = "Buster: OK, you won't get Buster texts. Reply YES anytime to join.";
 
+// What the Worker replies to a consent keyword. When Twilio handled the keyword (optOutType set) it sends
+// its own STOP and HELP replies, but its START reply only goes to numbers on its opt-out list, i.e. ones
+// whose stored status is 'no' (only STOP stores 'no'). A first-time YES/START gets no Twilio reply, so the
+// Worker sends it. If Twilio does reply after all, the person gets the confirmation twice, not zero times.
+export function keywordReply(keyword, optOutType, priorStatus) {
+  if (!optOutType) return KEYWORD_REPLIES[keyword];
+  if (keyword === "yes" && priorStatus !== "no") return KEYWORD_REPLIES.yes;
+  return null;
+}
+
 // Keyword replies, word for word as registered with the 10DLC campaign and on docs/index.html.
 // Sent by the Worker only when Twilio didn't handle the keyword itself (no OptOutType on the webhook).
 export const KEYWORD_REPLIES = {

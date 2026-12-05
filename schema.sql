@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS processed (
 );
 
 -- Opt-in state per participant. Nothing is logged for, or sent to, a number until it replies YES.
--- 'no' is set by NO or STOP; YES/START re-enrolls.
+-- 'no' is set only by STOP (Twilio then has the number opted out). NO deletes the row. YES/START re-enrolls.
 CREATE TABLE IF NOT EXISTS consent (
   phone      TEXT PRIMARY KEY,
   status     TEXT NOT NULL CHECK (status IN ('yes', 'no')),
